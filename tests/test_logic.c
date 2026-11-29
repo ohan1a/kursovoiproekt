@@ -36,6 +36,27 @@ int main(void)
     assert(!valid);
     assert(q == 0.0);
 
+    /* Проверка срабатывания инцидента при двух компонентах в состоянии ТРЕВОГА. */
+    {
+        bool states[COMPONENT_COUNT] = {false, false, false};
+        Incident inc = {0, INCIDENT_NONE, -1, -1};
+        double q_app = calc_q(80.0, 10.0, &valid);
+        double q_log = calc_q(90.0, 10.0, &valid);
+        double q_que = calc_q(10.5, 10.0, &valid);
+
+        states[COMPONENT_APP] = !valid || check_state(q_app);
+        states[COMPONENT_LOG] = !valid || check_state(q_log);
+        states[COMPONENT_QUE] = !valid || check_state(q_que);
+
+        assert(states[COMPONENT_APP]);
+        assert(states[COMPONENT_LOG]);
+        assert(!states[COMPONENT_QUE]);
+        assert(check_incident(states, 2, &inc));
+        assert(inc.type == INCIDENT_MAJORITY);
+        assert(inc.first == COMPONENT_APP);
+        assert(inc.second == COMPONENT_LOG);
+    }
+
     puts("Все модульные проверки пройдены.");
     return 0;
 }
