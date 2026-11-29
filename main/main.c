@@ -1,59 +1,209 @@
-﻿#include <stdio.h> 
-#include <locale.h> 
+#include <locale.h>
 #include <math.h>
-int main() {
-	setlocale(LC_ALL, "RUS");
-	float app1 = 41.9f, app2 = 47.8f, app3 = 48.3f, app4 = 48.8f, app5 = 49.3f;
-	float log1 = 57.4f, log2 = 55.4f, log3 = 53.4f, log4 = 51.4f, log5 = 54.8f;
-	float que1 = 30.2f, que2 = 29.5f, que3 = 34.1f, que4 = 33.4f, que5 = 32.6f;
+#include <stdbool.h>
+#include <stdio.h>
 
-	float Lmin = -1.5f;
-	float Lmax = 1.5f;
+#define TIME_COUNT 5
+#define COMPONENT_COUNT 3
+#define L_THRESHOLD 1.5
+#define Q_MIN (-L_THRESHOLD)
+#define Q_MAX (L_THRESHOLD)
 
-	printf("APP\n");
-	float q1 = (app2 - app1) / ((fabsf(app2) + fabsf(app1)) / 2.0f);
-	float q2 = (app3 - app2) / ((fabsf(app3) + fabsf(app2)) / 2.0f);
-	float q3 = (app4 - app3) / ((fabsf(app4) + fabsf(app3)) / 2.0f);
-	float q4 = (app5 - app4) / ((fabsf(app5) + fabsf(app4)) / 2.0f);
-	printf("Q1 = %.5f\n", q1);
-	printf("Q2 = %.5f\n", q2);
-	printf("Q3 = %.5f\n", q3);
-	printf("Q4 = %.5f\n", q4);
+/* Порядок индексов компонентов: APP = 0, LOG = 1, QUE = 2. */
+typedef enum {
+    COMPONENT_APP = 0,
+    COMPONENT_LOG = 1,
+    COMPONENT_QUE = 2
+} Component;
 
-	if (q1 < Lmin || q1 > Lmax) printf("Состояние 1: ТРЕВОГА\n"); else printf("Состояние 1: НОРМА\n");
-	if (q2 < Lmin || q2 > Lmax) printf("Состояние 2: ТРЕВОГА\n"); else printf("Состояние 2: НОРМА\n");
-	if (q3 < Lmin || q3 > Lmax) printf("Состояние 3: ТРЕВОГА\n"); else printf("Состояние 3: НОРМА\n");
-	if (q4 < Lmin || q4 > Lmax) printf("Состояние 4: ТРЕВОГА\n"); else printf("Состояние 4: НОРМА\n");
+typedef enum {
+    INCIDENT_NONE = 0,
+    INCIDENT_MAJORITY = 1
+} IncidentType;
 
-	printf("\nLOG\n");
-	q1 = (log2 - log1) / ((fabsf(log2) + fabsf(log1)) / 2.0f);
-	q2 = (log3 - log2) / ((fabsf(log3) + fabsf(log2)) / 2.0f);
-	q3 = (log4 - log3) / ((fabsf(log4) + fabsf(log3)) / 2.0f);
-	q4 = (log5 - log4) / ((fabsf(log5) + fabsf(log4)) / 2.0f);
-	printf("Q1 = %.5f\n", q1);
-	printf("Q2 = %.5f\n", q2);
-	printf("Q3 = %.5f\n", q3);
-	printf("Q4 = %.5f\n", q4);
+typedef struct {
+    int time;
+    int type;
+    int first;
+    int second;
+} Incident;
 
-	if (q1 < Lmin || q1 > Lmax) printf("Состояние 1: ТРЕВОГА\n"); else printf("Состояние 1: НОРМА\n");
-	if (q2 < Lmin || q2 > Lmax) printf("Состояние 2: ТРЕВОГА\n"); else printf("Состояние 2: НОРМА\n");
-	if (q3 < Lmin || q3 > Lmax) printf("Состояние 3: ТРЕВОГА\n"); else printf("Состояние 3: НОРМА\n");
-	if (q4 < Lmin || q4 > Lmax) printf("Состояние 4: ТРЕВОГА\n"); else printf("Состояние 4: НОРМА\n");
+static const char *const COMPONENT_NAMES[COMPONENT_COUNT] = {
+    "APP", "LOG", "QUE"
+};
 
-	printf("\nQUE\n");
-	q1 = (que2 - que1) / ((fabsf(que2) + fabsf(que1)) / 2.0f);
-	q2 = (que3 - que2) / ((fabsf(que3) + fabsf(que2)) / 2.0f);
-	q3 = (que4 - que3) / ((fabsf(que4) + fabsf(que3)) / 2.0f);
-	q4 = (que5 - que4) / ((fabsf(que5) + fabsf(que4)) / 2.0f);
-	printf("Q1 = %.5f\n", q1);
-	printf("Q2 = %.5f\n", q2);
-	printf("Q3 = %.5f\n", q3);
-	printf("Q4 = %.5f\n", q4);
+/* Пять тестовых отсчётов из индивидуального задания, без чтения файла. */
+static const double TELEMETRY[TIME_COUNT][COMPONENT_COUNT] = {
+    {41.9, 57.4, 30.2},
+    {47.8, 55.4, 29.5},
+    {48.3, 53.4, 34.1},
+    {48.8, 51.4, 33.4},
+    {49.3, 54.8, 32.6}
+};
 
-	if (q1 < Lmin || q1 > Lmax) printf("Состояние 1: ТРЕВОГА\n"); else printf("Состояние 1: НОРМА\n");
-	if (q2 < Lmin || q2 > Lmax) printf("Состояние 2: ТРЕВОГА\n"); else printf("Состояние 2: НОРМА\n");
-	if (q3 < Lmin || q3 > Lmax) printf("Состояние 3: ТРЕВОГА\n"); else printf("Состояние 3: НОРМА\n");
-	if (q4 < Lmin || q4 > Lmax) printf("Состояние 4: ТРЕВОГА\n"); else printf("Состояние 4: НОРМА\n");
+/* Прототипы функций. */
+double calc_q(double current, double previous, bool *valid);
+bool check_state(double q);
+bool check_incident(const bool problem_states[COMPONENT_COUNT],
+                    int time,
+                    Incident *incident);
+void print_component_results(void);
+void print_incident_results(void);
 
-	return 0;
+/*
+ * Вычисляет симметрированное относительное изменение.
+ * Если оба значения равны нулю, знаменатель равен нулю и расчёт невозможен.
+ */
+double calc_q(double current, double previous, bool *valid)
+{
+    const double denominator = (fabs(current) + fabs(previous)) / 2.0;
+
+    if (valid == NULL) {
+        return 0.0;
+    }
+
+    if (denominator == 0.0) {
+        *valid = false;
+        return 0.0;
+    }
+
+    *valid = true;
+    return (current - previous) / denominator;
+}
+
+/* Возвращает true, если показатель вышел за границы [-1.5; 1.5]. */
+bool check_state(double q)
+{
+    return q < Q_MIN || q > Q_MAX;
+}
+
+/*
+ * Проверяет правило большинства: проблемными должны быть не менее двух
+ * из трёх компонентов. При инциденте сохраняет время, тип и индексы первых
+ * двух проблемных компонентов.
+ */
+bool check_incident(const bool problem_states[COMPONENT_COUNT],
+                    int time,
+                    Incident *incident)
+{
+    int problem_indices[COMPONENT_COUNT];
+    int problem_count = 0;
+    int i;
+
+    if (problem_states == NULL || incident == NULL) {
+        return false;
+    }
+
+    for (i = 0; i < COMPONENT_COUNT; ++i) {
+        if (problem_states[i]) {
+            problem_indices[problem_count] = i;
+            ++problem_count;
+        }
+    }
+
+    if (problem_count < 2) {
+        return false;
+    }
+
+    incident->time = time;
+    incident->type = INCIDENT_MAJORITY;
+    incident->first = problem_indices[0];
+    incident->second = problem_indices[1];
+    return true;
+}
+
+void print_component_results(void)
+{
+    int time_index;
+    int component_index;
+
+    printf("\nРЕЗУЛЬТАТЫ РАСЧЁТА Q И СОСТОЯНИЙ\n");
+    printf("Порог: Qmin = %.2f; Qmax = %.2f\n", Q_MIN, Q_MAX);
+    printf("Первый отсчёт используется как исходный: для него Q не рассчитывается.\n\n");
+
+    printf("Отсчёт | Компонент | X предыдущий | X текущий | Q          | Состояние\n");
+    printf("-------|-----------|--------------|-----------|------------|----------\n");
+
+    for (time_index = 1; time_index < TIME_COUNT; ++time_index) {
+        for (component_index = 0;
+             component_index < COMPONENT_COUNT;
+             ++component_index) {
+            bool valid = false;
+            const double previous = TELEMETRY[time_index - 1][component_index];
+            const double current = TELEMETRY[time_index][component_index];
+            const double q = calc_q(current, previous, &valid);
+
+            if (!valid) {
+                printf("%7d | %-9s | %12.2f | %9.2f | %10s | ОШИБКА: деление на ноль\n",
+                       time_index + 1,
+                       COMPONENT_NAMES[component_index],
+                       previous,
+                       current,
+                       "—");
+            } else {
+                printf("%7d | %-9s | %12.2f | %9.2f | %10.5f | %s\n",
+                       time_index + 1,
+                       COMPONENT_NAMES[component_index],
+                       previous,
+                       current,
+                       q,
+                       check_state(q) ? "ТРЕВОГА" : "НОРМА");
+            }
+        }
+    }
+}
+
+void print_incident_results(void)
+{
+    int time_index;
+    int incident_count = 0;
+
+    printf("\nПРОВЕРКА ПРАВИЛА ИНЦИДЕНТА (БОЛЬШИНСТВО)\n");
+
+    for (time_index = 1; time_index < TIME_COUNT; ++time_index) {
+        bool problem_states[COMPONENT_COUNT] = {false, false, false};
+        Incident incident = {0, INCIDENT_NONE, -1, -1};
+        int component_index;
+
+        for (component_index = 0;
+             component_index < COMPONENT_COUNT;
+             ++component_index) {
+            bool valid = false;
+            const double q = calc_q(
+                TELEMETRY[time_index][component_index],
+                TELEMETRY[time_index - 1][component_index],
+                &valid);
+
+            /* Некорректный расчёт не объявляется нормой: он считается проблемой. */
+            problem_states[component_index] = !valid || check_state(q);
+        }
+
+        if (check_incident(problem_states, time_index + 1, &incident)) {
+            ++incident_count;
+            printf("Отсчёт %d: ИНЦИДЕНТ (тип=%d, индексы компонентов=%d и %d).\n",
+                   incident.time,
+                   incident.type,
+                   incident.first,
+                   incident.second);
+        } else {
+            printf("Отсчёт %d: инцидента нет.\n", time_index + 1);
+        }
+    }
+
+    printf("Всего инцидентов: %d\n", incident_count);
+}
+
+int main(void)
+{
+    (void)setlocale(LC_ALL, "");
+
+    printf("Контроль телеметрии облачной инфраструктуры — вариант 22\n");
+    printf("Тестовый набор: 5 отсчётов, компоненты APP, LOG, QUE.\n");
+    printf("Расчёт выполняется для соседних отсчётов (k = 1).\n");
+
+    print_component_results();
+    print_incident_results();
+
+    printf("\nПроверка завершена.\n");
+    return 0;
 }
