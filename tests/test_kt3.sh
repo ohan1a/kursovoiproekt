@@ -32,4 +32,10 @@ awk 'BEGIN {for(i=1;i<=1000;i++) printf "%d;APP;1;%d;LOG;1;%d;QUE;1;",i,i,i}' > 
 "$tmp/app" "$tmp/data" >/dev/null
 echo '1001;APP;1' >> "$tmp/data"
 reject Переполнение
+"$tmp/app" main/control.txt > "$tmp/control"
+test "$(grep -c 'Q=' "$tmp/control")" = 15
+grep -q 'Инцидент 6: APP и QUE' "$tmp/control"
+grep -q 'Всего инцидентов: 1' "$tmp/control"
+(cd main && printf '2\n1\n' | "$tmp/app") > "$tmp/menu"
+grep -q 'Инцидент 6: APP и QUE' "$tmp/menu"
 echo OK
